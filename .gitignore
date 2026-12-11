@@ -1,0 +1,35 @@
+# OS / Editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Python / FastAPI
+backend/.venv/
+backend/venv/
+backend/.pytest_cache/
+backend/data/
+*.db
+*.db-shm
+*.db-wal
+__pycache__/
+*.py[cod]
+.env
+
+# Next.js / Node
+web/node_modules/
+web/.next/
+web/out/
+web/tsconfig.tsbuildinfo
+web/.env.local
+
+# Android / Gradle
+android-tv-shell/.gradle/
+android-tv-shell/.kotlin/
+android-tv-shell/app/build/
+android-tv-shell/build/
+android-tv-shell/local.properties
+*.apk
+*.aab
+*.iml
+!android-tv-shell/gradle/wrapper/gradle-wrapper.jar

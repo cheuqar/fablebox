@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: #fff8ec;
+  color: #2b2118;
+  font-family: "SF Pro Rounded", "Hiragino Maru Gothic ProN", "PingFang HK", "PingFang TC",
+    ui-rounded, "Segoe UI", system-ui, sans-serif;
+  caret-color: #ea580c;
+}
+
+::selection {
+  background-color: #fde68a;
+  color: #2b2118;
+}
+
+/* Custom warm focus ring */
+:focus-visible {
+  outline: 3px solid #ea580c;
+  outline-offset: 2px;
+}
+
+/* Hide horizontal scrollbar cleanly on TV rows */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Native dialog backdrop */
+dialog::backdrop {
+  background: rgba(43, 33, 24, 0.58);
+  backdrop-filter: blur(4px);
+}
