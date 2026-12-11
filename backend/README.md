@@ -1,42 +1,48 @@
-# Kids TV Curator — Backend & MCP Server
+# FableBox — Backend & MCP Server v2
 
-Mac 本地後端，整合 FastAPI（供 Google TV App 及家長網頁使用）、定時 YouTube 抓片任務、`yt-dlp` 無廣告串流解析，以及 **MCP Server**（供 Gemini / Claude 等 AI App 直接策展及整理分類）。
+Local FastAPI backend powering FableBox (`/tv` kids view, `/admin` parent control center, Android 15+ / Google TV shell), scheduled YouTube rule-based curation, ad-free `yt-dlp` stream resolution, Screen-Time Guard & Bedtime Lock, and an **MCP Server v2** (17 tools + `curation://policy` resource) for AI-assisted curation via Claude, Gemini, or Cursor.
 
-## 1. 在 Mac 安裝與啟動
+## 1. Install & Run Locally
 
 ```bash
-cd kids-tv-backend
+cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
+
+# Optional: seed 14 verified 4-6yo episodes + 3 blacklist test cases
+python scripts/seed_ai_curation_demo.py
+
+# Run all 12 automated tests
+pytest -v tests/
 ```
 
-啟動 FastAPI 伺服器（預設跑喺 `http://0.0.0.0:8000`）：
+Start the FastAPI server (listens on `http://0.0.0.0:8000` for LAN devices):
 
 ```bash
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-打開 `http://localhost:8000/docs` 即可見到完整互動式 API 文件。
+Open `http://localhost:8000/docs` to explore the interactive OpenAPI documentation.
 
-## 2. 連接 MCP Server（Claude Desktop / Gemini CLI）
+## 2. Connect the MCP Server v2 (Claude Desktop / Gemini CLI)
 
-在你的 AI App MCP 設定檔加入以下設定（請將 `/path/to/kids-tv-backend` 換成實際路徑）：
+Add the following configuration to your AI assistant's MCP settings file (replace `/path/to/fablebox` with your local path):
 
 ```json
 {
   "mcpServers": {
-    "kids-tv-curator": {
-      "command": "/path/to/kids-tv-backend/.venv/bin/python",
+    "fablebox": {
+      "command": "/path/to/fablebox/backend/.venv/bin/python",
       "args": ["-m", "app.mcp_server"],
-      "cwd": "/path/to/kids-tv-backend"
+      "cwd": "/path/to/fablebox/backend"
     }
   }
 }
 ```
 
-如果要用 HTTP 模式遠端連線：
+To run over Streamable HTTP transport instead of `stdio`:
 
 ```bash
 python -m app.mcp_server --http

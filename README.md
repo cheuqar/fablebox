@@ -33,8 +33,6 @@ Even with **YouTube Premium**, handing a TV remote or tablet to a 4–6 year old
 - **Parent Control Center (`/admin`)**: Paste any YouTube URL to auto-inspect metadata, preview videos ad-free before approving, bulk manage, view 7-day watch stats, and unban/ban channels.
 - **AI Curation via MCP v2**: Built-in Model Context Protocol server (`17` tools + `curation://policy` resource) so Claude, Gemini, or any MCP client can search YouTube, filter Shorts & blacklisted channels automatically, and organize categories safely.
 
-> **繁體中文簡介**：專為 **Google TV / Android 15+ 手機與平板** 家庭打造的**全白名單兒童 YouTube 策展播放系統**。無搜尋欄、無廣告、無演算法推薦牆，內建護眼時長與睡眠鎖定，支援家長手機後台（`/admin`）及 AI 透過 **MCP** 自動搜片審核。
-
 ---
 
 ## Architecture
@@ -102,7 +100,7 @@ The native Kotlin shell targets **Android 15 (API 35)** (`minSdk 24`) and works 
   ```
 - **Emulator Testing**: On Android Emulators, FableBox automatically defaults to `http://10.0.2.2:3000/tv`.
 - **Server URL Setup on Device**:
-  - **TV Remote**: Press `MENU` key (or click **設定伺服器位址** when offline).
+  - **TV Remote**: Press `MENU` (or select **Server Settings** when offline).
   - **Phone / Tablet**: Long-press the discreet top-right settings button.
 
 See [android-tv-shell/README.md](android-tv-shell/README.md) for ADB sideload instructions.

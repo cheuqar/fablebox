@@ -1,14 +1,14 @@
-# ADR-002: 將 `yt-dlp` 串流解析放於後端而非 Android APK
+# ADR-002: Backend `yt-dlp` Stream Resolution Instead of In-APK Extraction
 
-- **狀態**：已採納（Accepted）
-- **日期**：2026-12-10
+- **Status**: Accepted
+- **Date**: 2026-12-10
 
-## 背景
-Media3 ExoPlayer 本身只能播放純影音串流網址（MP4 / HLS / DASH），不能直接播放 `youtube.com/watch?v=...` 網頁連結。解析 YouTube 串流通常有兩種做法：將 `NewPipeExtractor` 編譯進 Android APK，或在後端使用 `yt-dlp`。
+## Context
+Media3 ExoPlayer plays direct media stream URLs (MP4 / HLS / DASH) rather than `youtube.com/watch?v=...` web pages. Resolving YouTube streams typically involves either bundling an extractor like `NewPipeExtractor` inside the Android APK or running `yt-dlp` on the backend.
 
-## 決策
-將串流解析邏輯放在 Mac 本地執行的 Python 後端（`app/services/stream_resolver.py`），透過 `GET /api/tv/videos/{youtube_id}/stream` 提供解析結果，並加上記憶體快取（預設 TTL 1 小時）。同時在該端點強制檢查影片狀態必須為 `approved`，未經批准回傳 HTTP 403。
+## Decision
+Place stream resolution on the local Python backend (`backend/app/services/stream_resolver.py`), exposed via `GET /api/tv/videos/{youtube_id}/stream` with thread-safe in-memory caching (clamped to YouTube's `expire=` parameter). The endpoint strictly enforces `VideoStatus.APPROVED` (returning HTTP `403` otherwise) and Screen-Time / Bedtime limits (returning HTTP `423` when locked).
 
-## 影響與取捨
-- **優點**：當 YouTube 更新防爬蟲或簽章算法導致播片失敗時，家長只需在 Mac 執行 `pip install -U yt-dlp` 即可修復，完全不必重新編譯與 Sideload Android APK。
-- **缺點**：電視端播放影片時必須能連線至區域網絡內的 Mac 後端。
+## Consequences
+- **Pros**: Whenever YouTube changes anti-bot checks or signature algorithms, parents only need `pip install -U yt-dlp` on the host machine—no APK rebuild or TV re-sideloading required.
+- **Cons**: The TV/Android device must be able to reach the local backend over the home network during playback.

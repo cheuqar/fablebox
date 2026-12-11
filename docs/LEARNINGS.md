@@ -1,32 +1,34 @@
-# 實測紀錄與技術筆記（Testing & Learnings — v2 & v3）
+# Testing & Engineering Learnings (v2 & v3)
 
-本文件持續記錄在實作、安裝、編譯及執行自動化測試過程中所發現的真實問題與解決方案。
+This document records real issues discovered and resolved while installing, building, and testing FableBox across Python, Next.js, and Android 15.
 
 ---
 
-## 1. v3 全面升級實測總覽（2026-12-11）
+## 1. v3 Verification Summary (2026-12-11)
 
-| 模組 | 實測項目 | 結果 | 備註 |
+| Module | Check | Result | Notes |
 | :--- | :--- | :--- | :--- |
-| **`backend/`** | `pytest -v tests/` | **12 / 12 通過** | 涵蓋原有 7 項測試 + SQLite WAL/Migration、Screen-Time 鎖定與 PIN 解鎖、Admin 連結預覽/批次/統計、MCP v2 搜片與資源測試 |
-| **`web/` (Next.js)** | `tsc --noEmit` + `next build` | **通過（0 錯誤）** | 驗證 Storybook Playroom 介面、Next.js `/api/*` 反向代理、`/icon.png` 與嚴格 TypeScript 檢查 |
-| **`android-tv-shell/`** | `./gradlew assembleDebug` + Android 15 (API 35) 模擬器實機測試 | **通過（0 Crash）** | 成功編譯 `app-debug.apk`，並於 `Pixel 7 Android 15 (API 35)` 模擬器安裝啟動，透過 `10.0.2.2:3000/tv` 正常顯示繪本風節目單，支援 Predictive Back、Edge-to-Edge 與長按設定伺服器 |
+| **`backend/`** | `pytest -v tests/` | **12 / 12 passed** | Covers original 7 core/MCP tests + SQLite WAL & migrations, Screen-Time & Bedtime locks, PIN unlock, Admin inspect/preview/bulk/stats, and MCP v2 search & policy resource |
+| **`web/` (Next.js)** | `tsc --noEmit` + `next build` | **Passed (0 errors)** | Verifies Storybook Playroom UI, Next.js `/api/*` rewrite proxy, `/icon.png`, and strict TypeScript types |
+| **`android-tv-shell/`** | `./gradlew assembleDebug` + Android 15 (API 35) Emulator | **Passed (0 crashes)** | Built `app-debug.apk`, installed and launched on `Pixel 7 Android 15 (API 35)` AVD, verified live `/tv` load via `10.0.2.2:3000/tv` with Predictive Back, Edge-to-Edge, and long-press server setup |
 
 ---
 
-## 2. 關鍵踩坑與修正紀錄
+## 2. Key Technical Findings & Fixes
 
-1. **`mcp` Python SDK 2.x 改名（已修復）**：
-   - `mcp 2.3.0` 已將 `mcp.server.fastmcp.FastMCP` 改名為 `mcp.server.mcpserver.MCPServer`。
-   - `app/mcp_server.py` 已改為優先匯入 `MCPServer` 並保留 `FastMCP` 向下相容。
-2. **Pytest 多檔案共用 `settings` 單例問題（已修復）**：
-   - 同時跑多個測試檔時，`pydantic-settings` 單例只會讀取第一次匯入時的 `ADMIN_PIN`。所有測試均改為讀取 `settings.admin_pin`。
-3. **Next.js LAN IP 寫死問題（v3 已解決）**：
-   - 舊版 `web/src/lib/api.ts` 預設為 `http://localhost:8000`，導致手機或 Google TV 在區域網絡開啟 `:3000` 時無法連到 Mac 的 `:8000` 後端。
-   - v3 於 `web/next.config.mjs` 加入 `rewrites()` 將 `/api/:path*` 與 `/health` 代理至 `http://127.0.0.1:8000`，前端改用同源相對路徑，手機與電視開箱即用。
-4. **React 18 StrictMode 雙重呼叫 State Updater 問題（v3 已修復）**：
-   - 舊版 `web/src/app/tv/page.tsx` 在 `setFocusRow` callback 內呼叫 `setFocusCol`，在 StrictMode 下會引發潛在非純函數警告；v3 改為單一原子狀態 `focus: { row, col }`。
-5. **Android TV `PlayerView` `@null` 與播放計時（v3 已修復）**：
-   - 舊版 `activity_player.xml` 寫入 `app:controller_layout_id="@null"` 在部分 Media3 版本容易觸發資源膨脹錯誤，v3 已移除並補上片名浮層；同時透過 `SystemClock.elapsedRealtime()` 精確累加實際播放秒數並回傳給 `/tv` 紀錄。
-6. **YouTube 簽章串流過期時間與 Cookie 支援（v3 已強化）**：
-   - `stream_resolver.py` 現會解析 YouTube 串流網址的 `expire=` 參數並保留 120 秒安全餘裕，避免快取過期導致播放 403；並可在 `/admin`「護眼與設定」頁直接選擇本機瀏覽器 Cookie（如 `chrome`）給 `yt-dlp` 使用。
+1. **`mcp` Python SDK 2.x Class Rename (Fixed)**:
+   - `mcp 2.3.0` moved `mcp.server.fastmcp.FastMCP` to `mcp.server.mcpserver.MCPServer`.
+   - `app/mcp_server.py` imports `MCPServer` first and keeps `FastMCP` as a fallback for `1.x`.
+2. **Pytest Shared `settings` Singleton Across Test Files (Fixed)**:
+   - When running multiple test files in one pytest process, `pydantic-settings` caches the first imported `ADMIN_PIN`. Tests read `settings.admin_pin` directly so every test module runs cleanly in isolation or together.
+3. **Hardcoded LAN IP in Next.js Client Calls (Resolved in v3)**:
+   - Early builds defaulted `NEXT_PUBLIC_API_BASE_URL` to `http://localhost:8000`, which broke phones and Google TV boxes accessing `:3000` over LAN.
+   - v3 adds `rewrites()` in `web/next.config.mjs` proxying `/api/:path*` and `/health` to `http://127.0.0.1:8000`, and `web/src/lib/api.ts` defaults to same-origin relative URLs.
+4. **React 18 StrictMode Impure State Updater (Fixed in v3)**:
+   - Nesting `setFocusCol` inside `setFocusRow`'s updater triggered StrictMode double-invocation quirks; `web/src/app/tv/page.tsx` now uses a single atomic `focus: { row, col }` state.
+5. **SQLModel `UTCDateTime` Timezone-Aware Queries (Fixed in v3)**:
+   - `sqlmodel 0.0.50` strictly rejects naive `datetime` objects in comparisons against `UTCDateTime()` columns; screen-time and watch-stats queries retain `timezone.utc` tzinfo.
+6. **Android `PlayerView` `@null` & Real Elapsed Playback Timing (Fixed in v3)**:
+   - `app:controller_layout_id="@null"` in `activity_player.xml` can fail layout inflation in newer Media3 versions; removed and replaced with a fading title overlay, while `PlayerActivity` accumulates actual playing time via `SystemClock.elapsedRealtime()` and reports it via `OnBackPressedDispatcher` + `ActivityResult`.
+7. **YouTube Signed URL Expiry & Browser Cookies (Hardened in v3)**:
+   - `stream_resolver.py` parses YouTube's `expire=` query parameter (with a 120-second safety margin) so cached stream URLs do not expire mid-session, and supports optional `cookiesfrombrowser` configured in `/admin` or `.env`.

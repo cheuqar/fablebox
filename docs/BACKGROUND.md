@@ -1,21 +1,24 @@
-# 專案背景與需求（Project Background）
+# Project Background & Motivation
 
-## 1. 核心痛點
-即使家庭已訂閱 **YouTube Premium**（免廣告），直接使用官方 YouTube 或 YouTube Kids 在 Google TV 上給小朋友觀看，仍然存在以下問題：
-- **演算法推薦失控**：影片播完後會自動播放（Autoplay）或彈出「相關影片」，小朋友很容易點入農場片、開箱片或「偽兒童內容」。
-- **白名單彈性不足**：YouTube Kids 的「家長自行核准內容」流程繁瑣，而且許多優質頻道（例如自然科學、英語教學或非標記為 Made for Kids 的紀錄片）難以靈活加入與分類。
-- **缺乏 AI 輔助策展**：家長平時工作繁忙，難以每週手動逐條搜尋、過濾 Shorts 與整理分類。
+## 1. Core Pain Points
 
-## 2. 目標方案
-打造一套**自架、白名單優先、AI 協作**的家庭 Google TV 系統：
-1. **兒童電視端（Google TV App）**：只顯示家長已批准（`approved`）的影片；以大圖示與橫向分類呈現，完全支援遙控器方向鍵（D-pad）操作；播片零廣告、無搜尋欄、無片尾推薦。
-2. **定期自動抓取 Job**：根據家長設定的頻道或主題指令（如 *Bluey*、*Numberblocks*），定期抓取新片並自動過濾短片（Shorts）與排除關鍵字，放入待審核（`pending`）清單。
-3. **永久黑名單機制**：被 Ban 的影片與頻道會留存資料庫記錄，確保未來的自動任務與 AI 策展永遠不會重複加入。
-4. **AI 驅動的家長後台（MCP Server）**：家長可直接透過 Gemini / Claude 等 AI 助理，以自然語言指派 AI 上網搜片、審查內容、批次寫入後台、改寫標題及合併分類。
+Even when a family subscribes to **YouTube Premium** (ad-free), using the official YouTube or YouTube Kids app on Google TV or a tablet with young children still creates serious problems:
+- **Runaway Recommendation Algorithms**: Once an episode finishes, Autoplay or "Related Videos" immediately surface toy unboxings, hyper-edited influencer vlogs, or "Elsagate-style" pseudo-kids content.
+- **Inflexible Whitelisting**: YouTube Kids' manual approval flow is tedious, and high-quality educational channels (such as natural science documentaries or phonics lessons not flagged as *Made for Kids*) are difficult to organize cleanly.
+- **No AI-Assisted Curation**: Busy parents rarely have time every week to manually search, filter out Shorts, inspect channels, and maintain tidy categories.
 
-## 3. 參考開源專案
-規劃階段曾調研以下開源專案並吸取其設計優點：
-- **Pickwick** (`itcon-pty-au/pickwick`)：純白名單 Google TV 播放器與無演算法理念。
-- **FilterTube** (`varshneydevansh/FilterTube`)：Android TV 遙控器優先操作體驗與 PIN 碼鎖設計。
-- **brainrotguard** (`GHJJ123/brainrotguard`)：Python FastAPI 自建家長審核後端與頻道白/黑名單邏輯。
-- **KidTube** (`SecFathy/KidTube`)：PIN 保護的家長管理介面與兒童友善排版。
+## 2. Target Solution
+
+Build a **self-hosted, whitelist-first, AI-assisted** family television system:
+1. **Kids TV Surface (`/tv` & Android 15+ / Google TV Shell)**: Displays only parent-approved (`approved`) episodes in large, tactile storybook rows with full D-pad and touch navigation—zero ads, zero search bar, zero end-screen recommendations, plus daily screen-time and bedtime locks.
+2. **Scheduled Curation Jobs**: Automatically fetches new candidates based on parent-defined channels or search queries (such as *Bluey* or *Numberblocks*), filtering out Shorts, live streams, and excluded keywords into the `pending` review queue.
+3. **Permanent Blacklist Enforcement**: Banned videos and channels are persisted in SQLite so neither scheduled jobs nor AI MCP tools can ever re-add them.
+4. **AI-Driven Parent Co-Curation (MCP Server v2)**: Parents can ask Gemini, Claude, or Cursor in natural language to search YouTube, follow the family's `curation://policy` rules, batch-add curated episodes, rewrite titles, ban noisy channels, and merge categories.
+
+## 3. Open-Source Inspirations
+
+During initial design, we studied and drew inspiration from the following open-source projects:
+- **Pickwick** (`itcon-pty-au/pickwick`): Pure whitelist-only Google TV player and zero-algorithm philosophy.
+- **FilterTube** (`varshneydevansh/FilterTube`): Android TV remote-first navigation and PIN lock patterns.
+- **brainrotguard** (`GHJJ123/brainrotguard`): Python FastAPI parent review backend and channel allow/blocklist logic.
+- **KidTube** (`SecFathy/KidTube`): PIN-protected parent management UI and kid-friendly layout.

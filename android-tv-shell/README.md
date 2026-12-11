@@ -8,7 +8,7 @@ This native Kotlin shell wraps **FableBox** (`/tv`) in a full-screen WebView bri
 - **Media3 ExoPlayer (1080p HD)**: Supports `MergingMediaSource` for 1080p video+audio streams, MP4, and HLS. Automatically exits back to the whitelist home when playback ends and reports actual watched seconds back to the screen-time guard.
 - **In-App Server Setup**:
   - **Emulators**: Automatically defaults to `http://10.0.2.2:3000/tv`.
-  - **TV Remote**: Press `MENU` (or click **設定伺服器位址** when offline) to enter your Mac/server LAN IP.
+  - **TV Remote**: Press `MENU` (or select **Server Settings** when offline) to enter your Mac/server LAN IP.
   - **Phone / Tablet**: Long-press the discreet top-right gear button (short taps show a toast so toddlers don't open settings accidentally).
 
 ---
