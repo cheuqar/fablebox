@@ -1,0 +1,115 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background-color: #fff8ec;
+  color: #2b2118;
+  font-family: "Nunito", ui-rounded, system-ui, sans-serif;
+  overflow-x: hidden;
+  caret-color: #ea580c;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: "Bricolage Grotesque", ui-rounded, system-ui, sans-serif;
+}
+
+::selection {
+  background-color: #fde68a;
+  color: #2b2118;
+}
+
+:focus-visible {
+  outline: 3px solid #ea580c;
+  outline-offset: 3px;
+}
+
+/* Custom warm scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #faefdb;
+}
+::-webkit-scrollbar-thumb {
+  background: #d8bc93;
+  border-radius: 999px;
+  border: 2px solid #faefdb;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #ea580c;
+}
+
+/* 3D Perspective Helpers */
+.perspective-1200 {
+  perspective: 1200px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.translate-z-12 {
+  transform: translateZ(36px);
+}
+.translate-z-20 {
+  transform: translateZ(56px);
+}
+
+/* Animated SVG dash flow for architecture pulses */
+@keyframes signalFlow {
+  0% {
+    stroke-dashoffset: 64;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-signal-flow {
+  stroke-dasharray: 10 22;
+  animation: signalFlow 1.8s linear infinite;
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+.animate-twinkle {
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-signal-flow,
+  .animate-float-slow,
+  .animate-twinkle {
+    animation: none !important;
+  }
+}

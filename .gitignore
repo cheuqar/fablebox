@@ -16,12 +16,14 @@ __pycache__/
 *.py[cod]
 .env
 
-# Next.js / Node
+# Next.js / Vite / Node
 web/node_modules/
 web/.next/
 web/out/
 web/tsconfig.tsbuildinfo
 web/.env.local
+site/node_modules/
+site/dist/
 
 # Android / Gradle
 android-tv-shell/.gradle/
@@ -33,3 +35,9 @@ android-tv-shell/local.properties
 *.aab
 *.iml
 !android-tv-shell/gradle/wrapper/gradle-wrapper.jar
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example

@@ -6,6 +6,7 @@
 
 **A sunlit storybook television for kids — whitelist-only YouTube curated by parents & AI (MCP), with zero ads, zero algorithms, and gentle screen-time guardrails.**
 
+[![Website](https://img.shields.io/badge/Website-fablebox.cheuqar.com-EA580C.svg)](https://fablebox.cheuqar.com)
 [![License](https://img.shields.io/badge/License-Apache%202.0-F59E0B.svg)](LICENSE)
 [![CI](https://github.com/cheuqar/fablebox/actions/workflows/ci.yml/badge.svg)](https://github.com/cheuqar/fablebox/actions/workflows/ci.yml)
 [![Android](https://img.shields.io/badge/Android-15%2B%20(API%2035)%20%26%20Google%20TV-EA580C.svg)](android-tv-shell/README.md)
